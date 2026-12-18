@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CiencIA con IA</title>
+<meta name="description" content="CiencIA con IA: webs de divulgación científica sobre astronomía, geología y satélites artificiales.">
+<style>
+  .ia { color: #ff4d4d; }
+  :root {
+    --fondo: #0d1321;
+    --panel: #151d30;
+    --panel-hover: #1c2742;
+    --borde: #26324f;
+    --texto: #e6e9f0;
+    --suave: #9aa6bf;
+    --acento: #6fb3ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    line-height: 1.5;
+  }
+  header {
+    padding: 3.5rem 1.5rem 2rem;
+    text-align: center;
+    background: radial-gradient(ellipse at top, #1b2a4a 0%, var(--fondo) 70%);
+  }
+  header h1 { margin: 0 0 .5rem; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 650; }
+  header p { margin: 0 auto; max-width: 40rem; color: var(--suave); }
+  nav {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem;
+    padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 1;
+    background: rgba(13, 19, 33, .92); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--borde);
+  }
+  nav a {
+    color: var(--texto); text-decoration: none; font-size: .92rem;
+    padding: .35rem .8rem; border: 1px solid var(--borde); border-radius: 999px;
+  }
+  nav a:hover, nav a:focus-visible { border-color: var(--acento); color: var(--acento); }
+  main { max-width: 68rem; margin: 0 auto; padding: 1rem 1.5rem 4rem; }
+  section { margin-top: 2.5rem; scroll-margin-top: 4.5rem; }
+  section h2 {
+    display: flex; align-items: center; gap: .6rem;
+    font-size: 1.35rem; margin: 0 0 .3rem; font-weight: 600;
+  }
+  section > p { margin: 0 0 1rem; color: var(--suave); font-size: .95rem; }
+  .rejilla {
+    display: grid; gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  }
+  .tarjeta {
+    display: flex; flex-direction: column; gap: .4rem;
+    padding: 1.1rem 1.2rem; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--borde);
+    color: inherit; text-decoration: none;
+    transition: background .15s, border-color .15s, transform .15s;
+  }
+  .tarjeta:hover, .tarjeta:focus-visible {
+    background: var(--panel-hover); border-color: var(--acento); transform: translateY(-2px);
+  }
+  .tarjeta h3 { margin: 0; font-size: 1.05rem; color: var(--acento); }
+  .tarjeta p { margin: 0; font-size: .92rem; color: var(--texto); }
+  .tarjeta .fecha { margin-top: auto; padding-top: .4rem; font-size: .8rem; color: var(--suave); }
+  .vacio { color: var(--suave); font-style: italic; font-size: .92rem; }
+  .aviso {
+    margin-top: 1.5rem; padding: .8rem 1rem; border-radius: 8px;
+    background: #2a2414; border: 1px solid #5c4a1c; color: #f0dca8; font-size: .9rem;
+  }
+  footer { text-align: center; color: var(--suave); font-size: .85rem; padding: 2rem 1rem; border-top: 1px solid var(--borde); }
+  footer a { color: var(--suave); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cienc<span class="ia">IA</span> con <span class="ia">IA</span></h1>
+  <p>Webs de divulgación científica hechas con datos públicos y la ayuda de la inteligencia artificial.</p>
+</header>
+
+<nav id="menu" aria-label="Secciones"></nav>
+
+<main id="contenido">
+  <p class="vacio" id="cargando">Cargando proyectos…</p>
+</main>
+
+<footer>
+  Páginas alojadas en GitHub Pages · <a href="https://github.com/JMRozas">github.com/JMRozas</a>
+</footer>
+
+<script>
+/* ================== CONFIGURACIÓN ==================
+   Para que una web aparezca aquí:
+   1. Activa GitHub Pages en su repositorio.
+   2. En la página del repo, rueda de "About": escribe una descripción
+      y añade la etiqueta (topic) de su sección, p. ej. "astronomia".
+   Los repos con Pages y sin etiqueta conocida salen en "Otras webs".
+   ==================================================== */
+const USUARIO = "JMRozas";
+
+const SECCIONES = [
+  { id: "astronomia", icono: "🔭", titulo: "AstronomIA",
+    texto: "Sistema solar, sondas espaciales, exoplanetas, estrellas cercanas y relatividad." },
+  { id: "geologia",   icono: "🌍", titulo: "GeologIA",
+    texto: "La historia de la Tierra: continentes, yacimientos y evolución del planeta." },
+  { id: "satelites",  icono: "🛰️", titulo: "Satélites artificIAles",
+    texto: "Órbitas, usos y basura espacial." },
+];
+
+/* Webs publicadas y su sección. La sección y el título se toman de aquí;
+   la descripción, de GitHub si el repo la tiene, si no de aquí.
+   Si GitHub no responde, se muestran todas estas igualmente.
+   Para una web nueva: añádela aquí, o ponle en GitHub el topic de su
+   sección (astronomia, geologia, satelites). */
+const RESPALDO = [
+  { name: "sistema-solar", seccion: "astronomia",
+    description: "Planetas y unos 60.000 cuerpos menores (asteroides, cometas, transneptunianos) en tiempo real a partir de sus elementos orbitales." },
+  { name: "viaje-sondas", seccion: "astronomia",
+    description: "Trayectorias a escala de siete sondas por el sistema solar, con sobrevuelos, fotografías y medidas del viento solar." },
+  { name: "animaciones-ncuerpos", seccion: "astronomia",
+    description: "Sistemas planetarios confirmados en 3D, con órbitas calculadas en tiempo real y ficha de cada cuerpo." },
+  { name: "vecindad-solar", seccion: "astronomia",
+    description: "Estrellas cercanas, el cielo a lo largo de millones de años, la precesión del eje terrestre y la Burbuja Local en 3D." },
+  { name: "simulador-relativista", seccion: "astronomia",
+    description: "Relatividad especial y general en el navegador: aberración, efecto Doppler, geodésicas de luz y agujeros negros." },
+  { name: "Historia-Tierra", seccion: "geologia",
+    description: "Evolución de la Tierra por eras: paleogeografía, yacimientos, origen de la Luna, evolución humana y futuro del planeta." },
+  { name: "satelites_artificiales", seccion: "satelites",
+    description: "Satélites activos, restos y objetos inactivos en órbita alrededor de la Tierra, en 3D, desde el Sputnik hasta hoy." },
+];
+
+/* Título visible de cada web (con tildes y espacios). Si un repo no
+   está aquí, se usa su nombre cambiando guiones por espacios. */
+const TITULOS = {
+  "sistema-solar": "Órbitas del sistema solar",
+  "viaje-sondas": "Viaje de las sondas",
+  "animaciones-ncuerpos": "Exoplanetas y sistemas estelares",
+  "vecindad-solar": "La vecindad del Sol",
+  "simulador-relativista": "Simulador relativista",
+  "Historia-Tierra": "Historia de la Tierra",
+  "satelites_artificiales": "Satélites artificiales",
+};
+
+/* Repos con Pages que no quieres mostrar. */
+const OCULTOS = [`${USUARIO}.github.io`];
+/* =================================================== */
+
+/* Escribe un título marcando en rojo cada "IA" en mayúsculas. */
+function conIA(el, texto) {
+  texto.split("IA").forEach((trozo, i) => {
+    if (i) { const s = document.createElement("span"); s.className = "ia"; s.textContent = "IA"; el.appendChild(s); }
+    el.append(trozo);
+  });
+}
+
+const OTRAS = { id: "otras", icono: "🗂️", titulo: "Otras webs", texto: "" };
+
+const nombreBonito = n => TITULOS[n] || n.replace(/[-_]+/g, " ");
+const enlace = r => r.homepage && /^https?:\/\//.test(r.homepage) ? r.homepage : `/${encodeURIComponent(r.name)}/`;
+const fechaCorta = iso => iso ? new Date(iso).toLocaleDateString("es-ES", { year: "numeric", month: "long" }) : "";
+
+function seccionDe(repo) {
+  if (repo.seccion) return repo.seccion;
+  const temas = repo.topics || [];
+  const s = SECCIONES.find(s => temas.includes(s.id));
+  return s ? s.id : OTRAS.id;
+}
+
+async function leerRepos() {
+  const clave = "repos-" + USUARIO;
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem(clave) || "null");
+    if (guardado && Date.now() - guardado.t < 10 * 60 * 1000) return guardado.datos;
+  } catch (e) {}
+  const r = await fetch(`https://api.github.com/users/${USUARIO}/repos?per_page=100&sort=pushed`,
+                        { headers: { Accept: "application/vnd.github+json" } });
+  if (!r.ok) throw new Error("GitHub respondió " + r.status);
+  const datos = (await r.json())
+    .filter(x => x.has_pages && !x.fork && !x.archived && !OCULTOS.some(o => o.toLowerCase() === x.name.toLowerCase()))
+    .map(x => ({ name: x.name, description: x.description, topics: x.topics,
+                 homepage: x.homepage, pushed_at: x.pushed_at }));
+  try { sessionStorage.setItem(clave, JSON.stringify({ t: Date.now(), datos })); } catch (e) {}
+  return datos;
+}
+
+function tarjeta(repo) {
+  const a = document.createElement("a");
+  a.className = "tarjeta";
+  a.href = enlace(repo);
+  const h3 = document.createElement("h3");
+  h3.textContent = nombreBonito(repo.name);
+  a.appendChild(h3);
+  if (repo.description) {
+    const p = document.createElement("p");
+    p.textContent = repo.description;
+    a.appendChild(p);
+  }
+  if (repo.pushed_at) {
+    const f = document.createElement("span");
+    f.className = "fecha";
+    f.textContent = "Actualizada en " + fechaCorta(repo.pushed_at);
+    a.appendChild(f);
+  }
+  return a;
+}
+
+function pintar(repos, error) {
+  const main = document.getElementById("contenido");
+  const menu = document.getElementById("menu");
+  main.innerHTML = "";
+  menu.innerHTML = "";
+
+  const grupos = {};
+  for (const r of repos) (grupos[seccionDe(r)] ||= []).push(r);
+
+  const todas = [...SECCIONES, ...(grupos[OTRAS.id] ? [OTRAS] : [])];
+  for (const s of todas) {
+    const lista = grupos[s.id] || [];
+    const sec = document.createElement("section");
+    sec.id = s.id;
+    sec.innerHTML = `<h2><span aria-hidden="true">${s.icono}</span></h2>`;
+    const tit = document.createElement("span");
+    conIA(tit, s.titulo);
+    sec.querySelector("h2").appendChild(tit);
+    if (s.texto) { const p = document.createElement("p"); p.textContent = s.texto; sec.appendChild(p); }
+    if (lista.length) {
+      const rej = document.createElement("div");
+      rej.className = "rejilla";
+      lista.forEach(r => rej.appendChild(tarjeta(r)));
+      sec.appendChild(rej);
+    } else {
+      const p = document.createElement("p");
+      p.className = "vacio";
+      p.textContent = "Próximamente.";
+      sec.appendChild(p);
+    }
+    main.appendChild(sec);
+
+    const a = document.createElement("a");
+    a.href = "#" + s.id;
+    conIA(a, s.titulo);
+    menu.appendChild(a);
+  }
+
+  if (error) {
+    const d = document.createElement("div");
+    d.className = "aviso";
+    d.textContent = "No se ha podido consultar GitHub en este momento; se muestra una lista básica.";
+    main.appendChild(d);
+  }
+}
+
+(async () => {
+  let repos = [], error = false;
+  try { repos = await leerRepos(); } catch (e) { error = true; console.warn(e); }
+  // Fusiona el respaldo: completa datos o añade lo que falte
+  for (const b of RESPALDO) {
+    const r = repos.find(x => x.name.toLowerCase() === b.name.toLowerCase());
+    if (r) { r.seccion ||= b.seccion; r.description ||= b.description; }
+    else if (error) repos.push({ ...b });
+  }
+  const orden = n => { const k = RESPALDO.findIndex(b => b.name.toLowerCase() === n.toLowerCase()); return k < 0 ? 999 : k; };
+  repos.sort((a, b) => orden(a.name) - orden(b.name));
+  pintar(repos, error);
+})();
+</script>
+</body>
+</html>
